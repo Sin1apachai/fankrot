@@ -1,0 +1,4 @@
+# กุญแจและใบรับรองที่ serve.py สร้างเอง ห้ามขึ้น GitHub
+cert.pem
+__pycache__/
+.DS_Store

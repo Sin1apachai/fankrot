@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd100">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศูนย์เตือนภัยแฟนโกรธ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;800&family=Sarabun:wght@400;700&display=swap">
+<style>
+:root{--ink:#15130c;--sign:#ffd100;--paper:#fffdf3;--lv:#e3221b;--on:#fff}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--ink);color:var(--ink);font:400 17px/1.5 Sarabun,"Noto Sans Thai",Thonburi,"Leelawadee UI",sans-serif;user-select:none;-webkit-user-select:none}
+h1,h2,.k,button{font-family:Kanit,"Noto Sans Thai",Thonburi,"Leelawadee UI",sans-serif}
+button{font-size:20px;font-weight:800;border:0;border-radius:10px;min-height:58px;padding:10px 18px;width:100%;cursor:pointer;color:inherit}
+button:focus-visible{outline:4px solid #2a7bff;outline-offset:3px}
+.screen{display:none;max-width:520px;margin:auto;min-height:100dvh;position:relative}
+.screen.on{display:flex;flex-direction:column}
+.black{background:var(--ink);color:var(--sign)}
+.line{background:transparent;border:3px solid currentColor}
+
+/* home */
+#home{background:var(--sign);padding:max(24px,env(safe-area-inset-top)) 22px 20px;gap:20px}
+#home h1{font-size:clamp(50px,16.5vw,82px);font-weight:800;line-height:1.12}
+#home p.lead{font-size:18px;max-width:28ch}
+.scale{display:grid;gap:5px;margin-top:auto}
+.scale div{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-radius:6px;font-weight:700;cursor:default}
+.scale div:nth-child(1){background:#1f7a43;color:#fff;width:52%}
+.scale div:nth-child(2){background:#fffdf3;width:64%}
+.scale div:nth-child(3){background:#ff8a00;width:76%}
+.scale div:nth-child(4){background:#e3221b;color:#fff;width:88%}
+.scale div:nth-child(5){background:#15130c;color:#fff;width:100%}
+.fine{font-size:14px;text-align:center}
+#arm{display:inline-block;width:5px;height:5px;border-radius:50%;background:transparent;margin-left:5px;vertical-align:middle}
+#arm.on{background:var(--ink)}
+
+/* camera */
+.cam{position:relative;background:#000;overflow:hidden;color:#fff;flex:1}
+.cam video,.cam img.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror{transform:scaleX(-1)}
+.nocam{position:absolute;inset:0;display:grid;place-items:center;font-size:130px;background:#2b281c}
+.shade{position:absolute;inset:0;background:linear-gradient(#000a,transparent 24%,transparent 52%,#000d 78%)}
+#scan .top{position:absolute;top:max(18px,env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#scan .top .k{font-size:21px;font-weight:800;line-height:1.3}
+.mini{width:auto;min-height:44px;font-size:15px;font-weight:500;background:#000a;color:#fff;padding:8px 14px;white-space:nowrap}
+.box{position:absolute;left:19%;top:17%;width:62%;height:40%;transition:transform .45s ease,color .3s;color:var(--sign)}
+.box i{position:absolute;width:38px;height:38px;border:6px solid currentColor}
+.box i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.box i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.box i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.box i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.box.live{transition:left .12s linear,top .12s linear,width .12s linear,height .12s linear}
+.mesh{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:0;bottom:-42px;background:var(--sign);color:var(--ink);font-weight:700;padding:3px 10px;border-radius:4px;font-size:16px;white-space:nowrap}
+.panel{position:absolute;left:18px;right:18px;bottom:max(20px,env(safe-area-inset-bottom))}
+#wave{width:100%;height:84px;display:block}
+.read{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 12px}
+#status{font-size:18px;font-weight:700;min-height:54px;line-height:1.45}
+#num{font-size:54px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#go{background:var(--sign);color:var(--ink)}
+
+/* pick photo */
+#pick{background:var(--sign);padding:32px 22px;gap:16px;justify-content:center}
+#pick h2{font-size:34px;line-height:1.25}
+
+/* result */
+#result{background:var(--lv);color:var(--on);padding:max(18px,env(safe-area-inset-top)) 18px 22px;gap:14px}
+#result .shot{position:relative;height:30dvh;min-height:190px;border-radius:12px;overflow:hidden;background:#2b281c}
+#result .shot img{width:100%;height:100%;object-fit:cover;display:block}
+#pct{position:absolute;right:10px;bottom:10px;background:var(--lv);color:var(--on);font-size:46px;font-weight:800;line-height:1;padding:10px 14px;border-radius:8px}
+#title{font-size:clamp(36px,11.5vw,56px);font-weight:800;line-height:1.18}
+.sheet{background:var(--paper);color:var(--ink);border-radius:12px;padding:16px 18px;display:grid;gap:12px}
+.sheet dt{font-size:15px;color:#5c5640}
+.sheet dd{margin:0;font-weight:700;font-size:19px;line-height:1.4}
+.acts{display:grid;gap:10px;margin-top:auto}
+#cause{background:var(--ink);color:#fff}
+#result.lv5 #cause{background:var(--sign);color:var(--ink)}
+.quake{animation:q .09s linear 14}
+@keyframes q{0%{transform:translate(5px,-4px)}50%{transform:translate(-6px,4px)}100%{transform:translate(3px,5px)}}
+
+/* culprit */
+#culprit .box{color:#ff3b30;left:14%;width:72%;top:14%;height:44%}
+#culprit .tag{background:#e3221b;color:#fff}
+#culprit h2{font-size:42px;font-weight:800;line-height:1.2}
+#culprit .panel{display:grid;gap:10px}
+#culprit button{background:var(--sign);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.quake{animation:none}.box{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="home">
+  <h1>แฟน<br>โกรธ<br>อยู่ไหม</h1>
+  <p class="lead">ให้ AI อ่านสีหน้าแฟน ก่อนพูดอะไรออกไป<span id="arm"></span></p>
+  <div class="scale" id="scale">
+    <div><span>สงบ</span><span>1</span></div>
+    <div><span>เริ่มเงียบ</span><span>2</span></div>
+    <div><span>ตอบ “อืม”</span><span>3</span></div>
+    <div><span>บอกว่า “แล้วแต่”</span><span>4</span></div>
+    <div><span>บอกว่า “ไม่ได้โกรธ”</span><span>5</span></div>
+  </div>
+  <button class="black" id="start">เปิดเครื่องตรวจ</button>
+  <p class="fine">AI อ่านสีหน้าจริง ส่วนคำแปลเรามั่วเอง เพื่อความบันเทิง</p>
+</section>
+
+<section class="screen" id="pick">
+  <h2>เปิดกล้องสดไม่ได้</h2>
+  <p id="why"></p>
+  <button class="black" id="choose">ถ่ายหรือเลือกรูปแฟน</button>
+  <button class="line" id="skip">ตรวจแบบไม่ใช้กล้อง</button>
+  <input type="file" id="file" accept="image/*" hidden>
+</section>
+
+<section class="screen" id="scan">
+  <div class="cam">
+    <div class="nocam">😐</div>
+    <video id="video" playsinline muted autoplay></video>
+    <img class="still" id="still" alt="" hidden>
+    <div class="shade"></div>
+    <canvas class="mesh" id="mesh"></canvas>
+    <div class="box" id="box"><i></i><i></i><i></i><i></i><span class="tag" id="tag">จัดหน้าแฟนให้อยู่ในกรอบ</span></div>
+    <div class="top"><span class="k">AI ตรวจแฟนโกรธ</span><button class="mini" id="flip">สลับกล้อง</button></div>
+    <div class="panel">
+      <canvas id="wave"></canvas>
+      <div class="read"><div id="status">พร้อมตรวจ ห้ามทำเสียงดัง</div><div id="num" class="k">0%</div></div>
+      <button id="go">เริ่มสแกน</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="result">
+  <div class="shot"><img id="shot" alt="ภาพที่สแกน"><div id="pct" class="k"></div></div>
+  <h2 id="title"></h2>
+  <dl class="sheet">
+    <div id="readrow"><dt>AI อ่านสีหน้าได้</dt><dd id="readout"></dd></div>
+    <div><dt>แฟนพูดว่า</dt><dd id="says"></dd></div>
+    <div><dt>แปลว่า</dt><dd id="means"></dd></div>
+    <div><dt>สิ่งที่ควรทำทันที</dt><dd id="todo"></dd></div>
+  </dl>
+  <div class="acts">
+    <button id="cause">ค้นหาต้นเหตุ</button>
+    <button class="line" id="again">ตรวจใหม่</button>
+  </div>
+</section>
+
+<section class="screen" id="culprit">
+  <div class="cam">
+    <div class="nocam">🫵</div>
+    <video id="self" class="mirror" playsinline muted autoplay></video>
+    <div class="shade"></div>
+    <canvas class="mesh" id="mesh2"></canvas>
+    <div class="box" id="box2"><i></i><i></i><i></i><i></i><span class="tag">ตัวต้นเหตุ 100%</span></div>
+    <div class="panel"><h2>พบต้นเหตุแล้ว</h2><p id="crime"></p><button id="sorry">ยอมรับผิดทุกข้อหา</button></div>
+  </div>
+</section>
+
+<script src="ai/face-api.js"></script>
+<script>
+/* ===== แก้มุกตรงนี้ได้เลย: [แฟนพูดว่า, แปลว่า, ควรทำ] ===== */
+const LEVELS = [
+ {title:'สงบผิดปกติ', color:'#1f7a43', on:'#fff', pct:[2,14], lines:[
+  ['“วันนี้อารมณ์ดีจัง”','ยังไม่เห็นแชตนั้น','ลบไม่ทันแล้ว ทำตัวดีๆ ไว้'],
+  ['“กินไรดี”','อยากกินจริงๆ ไม่ใช่ข้อสอบ','รีบตอบ ก่อนจะกลายเป็นข้อสอบ']]},
+ {title:'เริ่มเงียบแล้ว', color:'#fffdf3', on:'#15130c', pct:[28,45], lines:[
+  ['“...”','กำลังรอดูว่าจะรู้ตัวไหม','ไล่นึกย้อนหลังไป 3 วัน'],
+  ['“ก็ปกตินี่”','หน้านิ่งขนาดนี้ไม่ปกติแล้ว','เก็บจานที่บอกว่าเดี๋ยวล้าง'],
+  ['“เล่นเกมต่อเลย”','นี่คือกับดัก','ปิดเกมเดี๋ยวนี้'],
+  ['“เปล่า ไม่มีไร”','มี','ถามอีกครั้ง แต่ห้ามเกินสองครั้ง']]},
+ {title:'โกรธระดับ “อืม”', color:'#ff8a00', on:'#15130c', pct:[55,72], lines:[
+  ['“อืม”','จบการสนทนา เริ่มการสอบสวน','วางมือถือ แล้วไปซื้อชานม'],
+  ['“อืม ก็ดี”','ไม่ดี','อย่าเพิ่งเล่าเรื่องเพื่อนผู้หญิง']]},
+ {title:'อันตราย ห้ามเถียง', color:'#e3221b', on:'#fff', pct:[80,94], lines:[
+  ['“แล้วแต่”','มีคำตอบที่ถูกอยู่ข้อเดียว','ขอโทษก่อน เดี๋ยวค่อยรู้ว่าเรื่องอะไร'],
+  ['“อยากทำไรก็ทำ”','ลองทำดูสิ','อย่าทำ']]},
+ {title:'อพยพเดี๋ยวนี้', color:'#15130c', on:'#ffd100', pct:[100,999], lines:[
+  ['“ไม่ได้โกรธ”','โกรธตั้งแต่เดือนที่แล้ว','ทิ้งทรัพย์สิน เอาตัวรอดก่อน'],
+  ['“เราไม่เป็นไร”','คุณนั่นแหละที่จะเป็น','โทรหาแม่ บอกว่าคืนนี้กลับไปนอนบ้าน']]}
+];
+const STATUS = ['กำลังวัดองศาคิ้ว...','กำลังนับจำนวนครั้งที่ถอนหายใจ...','กำลังค้นคดีเก่าย้อนหลัง 4 ปี...','กำลังแปลคำว่า “ไม่เป็นไร”...','พบแรงสั่นสะเทือนบริเวณมุมปาก...'];
+const CRIMES = ['ข้อหา: ตอบแชตช้าแต่ออนไลน์อยู่','ข้อหา: ถามว่า “เป็นไร” ด้วยน้ำเสียงผิด','ข้อหา: บอกว่า “ใกล้ถึงแล้ว” ตอนยังไม่อาบน้ำ','ข้อหา: จำไม่ได้ว่าวันนี้วันอะไร'];
+const SCAN_MS = 8000;
+
+/* ===== AI: ให้คะแนนความโกรธจากสีหน้า 0 = ชิล, 1 = เดือด ปรับความดุได้ตรงนี้ ===== */
+const WEIGHT = {happy:0, neutral:.34, surprised:.45, fearful:.6, sad:.7, disgusted:.95, angry:1};
+const CUTS = [.2, .45, .62, .8]; // เส้นแบ่งระดับ 1|2|3|4|5
+const TH = {happy:'ยิ้ม', neutral:'หน้านิ่ง', surprised:'ตกใจ', fearful:'กลัว', sad:'เศร้า', disgusted:'รังเกียจ', angry:'โกรธ'};
+
+const $ = id => document.getElementById(id), pickOne = a => a[Math.random()*a.length|0];
+let forced = null, facing = 'environment', stream = null, scanning = false, energy = .12, ac, flipping = false;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+
+/* sound */
+function audio(){try{ac = ac || new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(f,d=.08,type='square',v=.07,at=0,to){
+  if(!ac) return; const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.linearRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+const siren = n => {for(let i=0;i<n;i++){beep(520,.42,'sawtooth',.13,i*.8,1050);beep(1050,.42,'sawtooth',.13,i*.8+.4,520)}};
+
+/* AI (รันในเครื่อง ไม่ส่งรูปออกไปไหน) */
+let aiOK=false, samples=[], run=0, faceNow=null, focus=null;
+const aiReady=(async()=>{
+  try{
+    const n=faceapi.nets;
+    await Promise.all([n.tinyFaceDetector,n.faceLandmark68Net,n.faceExpressionNet].map(m=>m.loadFromUri('ai')));
+    const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').fillRect(0,0,64,64);
+    await detect(c); aiOK=true;
+  }catch(e){console.warn('AI โหลดไม่ได้ จะสุ่มผลแทน',e)}
+})();
+function detect(el){return faceapi.detectSingleFace(el,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.4})).withFaceLandmarks().withFaceExpressions()}
+const top2=e=>Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(([,v],i)=>!i||v>=.01).map(([k,v])=>TH[k]+' '+Math.round(v*100)+'%');
+async function track(getEl,mesh,box,mirrored,color,onHit){
+  const me=++run,x=mesh.getContext('2d');box.style.cssText='';box.classList.remove('live');x.clearRect(0,0,mesh.width,mesh.height);faceNow=null;
+  while(me===run&&aiOK){
+    const el=getEl();let d=null;
+    if(el&&(el.videoWidth||el.naturalWidth))try{d=await detect(el)}catch(e){}
+    if(me!==run)return;
+    const W=mesh.clientWidth,H=mesh.clientHeight;if(mesh.width!==W*2||mesh.height!==H*2){mesh.width=W*2;mesh.height=H*2}
+    x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,W,H);faceNow=d||null;
+    if(d){const fb=d.detection.box;focus=[(fb.y+fb.height/2)/(el.videoHeight||el.naturalHeight),(el.videoHeight||el.naturalHeight)/(el.videoWidth||el.naturalWidth)];
+      const w=el.videoWidth||el.naturalWidth,h=el.videoHeight||el.naturalHeight,k=Math.max(W/w,H/h),ox=(W-w*k)/2,oy=(H-h*k)/2;
+      const X=v=>mirrored()?W-(v*k+ox):v*k+ox,Y=v=>v*k+oy,b=d.detection.box;
+      box.classList.add('live');box.style.transform='none';
+      box.style.left=Math.min(X(b.x),X(b.x+b.width))+'px';box.style.top=Y(b.y)+'px';box.style.width=b.width*k+'px';box.style.height=b.height*k+'px';
+      const p=d.landmarks.positions;x.strokeStyle=x.fillStyle=color;x.lineWidth=1.5;
+      [[0,16],[17,21],[22,26],[27,35],[36,41,1],[42,47,1],[48,59,1]].forEach(([a,z,c])=>{x.beginPath();for(let i=a;i<=z;i++)x.lineTo(X(p[i].x),Y(p[i].y));if(c)x.closePath();x.stroke()});
+      p.forEach(q=>x.fillRect(X(q.x)-2,Y(q.y)-2,4,4));
+    }
+    onHit?.(d);
+    await new Promise(r=>setTimeout(r,d?40:120));
+  }
+}
+const source=()=>!$('video').hidden?$('video'):(!$('still').hidden?$('still'):null);
+
+/* camera */
+function stop(){run++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+async function cam(el,mode){
+  stop();
+  stream = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:mode,width:{ideal:1280},height:{ideal:1280}}});
+  el.srcObject = stream; el.hidden = false; await el.play().catch(()=>{});
+}
+function snap(){
+  const live=!$('video').hidden&&$('video').videoWidth, src=live?$('video'):(!$('still').hidden?$('still'):null);
+  if(!src) return ''; const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight;
+  if(!w) return ''; const k=Math.min(1,900/w),c=document.createElement('canvas');c.width=w*k;c.height=h*k;
+  const x=c.getContext('2d');if(live&&facing==='user'){x.translate(c.width,0);x.scale(-1,1)}
+  x.drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85);
+}
+function ready(){
+  $('go').hidden=false;$('num').textContent='0%';$('status').textContent='พร้อมตรวจ ห้ามทำเสียงดัง';
+  $('tag').textContent='จัดหน้าแฟนให้อยู่ในกรอบ';$('box').style.cssText='';energy=.12;show('scan');
+  $('flip').hidden=!stream;
+  track(source,$('mesh'),$('box'),()=>!$('video').hidden&&facing==='user','#ffd100',d=>{
+    if(d){$('tag').textContent=top2(d.expressions)[0];if(scanning)samples.push({...d.expressions})}
+    else $('tag').textContent='กำลังหาหน้าแฟน...';
+  });
+}
+async function open(){
+  audio();$('start').textContent='กำลังปลุก AI...';await aiReady;$('start').textContent='เปิดเครื่องตรวจ';$('still').hidden=true;$('video').hidden=true;
+  if(!navigator.mediaDevices?.getUserMedia){
+    $('why').textContent='เบราว์เซอร์ให้ใช้กล้องสดเฉพาะลิงก์ที่ขึ้นต้นด้วย https ใช้รูปแทนไปก่อนได้';return show('pick')}
+  try{await cam($('video'),facing);$('video').classList.toggle('mirror',facing==='user');ready()}
+  catch(e){$('why').textContent=e.name==='NotAllowedError'?'ยังไม่ได้อนุญาตให้ใช้กล้อง เปิดสิทธิ์ในเบราว์เซอร์แล้วลองใหม่ หรือใช้รูปแทน':'ไม่พบกล้องที่ใช้ได้ ใช้รูปแทนได้';show('pick')}
+}
+$('start').onclick=open;
+$('flip').onclick=async()=>{if(scanning||flipping)return;flipping=true;facing=facing==='user'?'environment':'user';await open();flipping=false};
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;$('still').src=URL.createObjectURL(f);$('still').hidden=false;$('video').hidden=true;e.target.value='';ready()};
+$('skip').onclick=()=>{audio();ready()};
+
+/* ปุ่มลับ: แตะแถบระดับในหน้าแรกเพื่อล็อกผลรอบถัดไป แตะซ้ำเพื่อยกเลิก */
+[...$('scale').children].forEach((d,i)=>d.onclick=()=>{forced=forced===i?null:i;$('arm').classList.toggle('on',forced!==null)});
+
+/* scan */
+$('go').onclick=()=>{
+  if(scanning)return;scanning=true;focus=null;audio();$('go').hidden=true;$('flip').hidden=true;
+  const lock=forced,t0=performance.now();let last=-1,shown=0;samples=[];forced=null;$('arm').classList.remove('on');
+  const iv=setInterval(()=>{
+    const p=Math.min(1,(performance.now()-t0)/SCAN_MS),s=Math.min(4,p*5|0);
+    const f=faceNow&&score([faceNow.expressions]);
+    energy=.2+p*.3+(f||0)*.5;
+    shown+=((f??.4)*100+(Math.random()-.5)*24-shown)*.35;$('num').textContent=Math.min(100,Math.max(0,Math.round(shown)))+'%';
+    if(s!==last){last=s;$('status').textContent=STATUS[s]}
+    beep(620+p*700,.05);
+    if(p>=1){clearInterval(iv);decide(lock)}
+  },170);
+};
+function score(list){
+  const v=list.map(e=>Object.keys(WEIGHT).reduce((t,k)=>t+WEIGHT[k]*(e[k]||0),0));
+  return .6*v.reduce((a,b)=>a+b,0)/v.length+.4*Math.max(...v);
+}
+function decide(lock){
+  const useAI=aiOK&&source();
+  if(useAI&&!samples.length&&lock===null){
+    scanning=false;ready();$('status').textContent='AI หาหน้าไม่เจอ สงสัยหนีไปแล้ว ลองใหม่ให้เห็นหน้าตรงๆ';beep(200,.4);return}
+  const sc=useAI&&samples.length?score(samples):Math.random();
+  const idx=lock??CUTS.filter(c=>sc>=c).length,L=LEVELS[idx];
+  const edge=[0,...CUTS,1],f=lock===null&&idx<4?(sc-edge[idx])/(edge[idx+1]-edge[idx]):Math.random();
+  let read='';
+  if(useAI&&samples.length){const avg={};Object.keys(TH).forEach(k=>avg[k]=samples.reduce((t,e)=>t+(e[k]||0),0)/samples.length);read=top2(avg).join(' · ')}
+  $('readrow').hidden=!read;$('readout').textContent=read;
+  finish(idx,L,Math.round(L.pct[0]+f*(L.pct[1]-L.pct[0])));
+}
+function finish(idx,L,final){
+  const img=snap(),[a,b,c]=pickOne(L.lines),r=$('result');
+  $('shot').src=img||'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><text x="150" y="130" font-size="100" text-anchor="middle">${['😌','😐','😑','😠','🌋'][idx]}</text></svg>`);
+  $('title').textContent=L.title;$('pct').textContent=final+'%';$('says').textContent=a;$('means').textContent=b;$('todo').textContent=c;
+  r.style.setProperty('--lv',L.color);r.style.setProperty('--on',L.on);r.classList.toggle('lv5',idx===4);
+  scanning=false;stop();show('result');
+  const im=$('shot'),W=im.clientWidth,H=im.clientHeight; // เลื่อนรูปให้หน้าอยู่กลางกรอบ
+  im.style.objectPosition=focus&&W*focus[1]>H?`50% ${Math.max(0,Math.min(100,(focus[0]*W*focus[1]-H/2)/(W*focus[1]-H)*100))}%`:'50% 40%';
+  r.classList.remove('quake');
+  if(idx>=3){void r.offsetWidth;r.classList.add('quake');siren(idx===4?4:2);navigator.vibrate?.([300,100,300,100,600])}
+  else if(idx===0){beep(660,.15,'sine',.15);beep(990,.3,'sine',.15,.15)}
+  else{beep(300,.25,'square',.09);beep(220,.4,'square',.09,.28)}
+}
+$('cause').onclick=async()=>{
+  audio();$('crime').textContent=pickOne(CRIMES);$('self').hidden=true;
+  if(navigator.mediaDevices?.getUserMedia)try{await cam($('self'),'user')}catch(e){}
+  show('culprit');track(()=>$('self').hidden?null:$('self'),$('mesh2'),$('box2'),()=>true,'#ff3b30');[0,.18,.36].forEach(t=>beep(880,.12,'square',.12,t));beep(140,.9,'sawtooth',.16,.6,70);
+};
+$('again').onclick=$('sorry').onclick=()=>{stop();show('home')};
+
+/* seismograph */
+const cv=$('wave'),cx=cv.getContext('2d');let pts=[],tick=0;
+(function draw(){
+  requestAnimationFrame(draw);if(!$('scan').classList.contains('on'))return;
+  const W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*2){cv.width=W*2;cv.height=H*2}
+  tick++;pts.push(Math.sin(tick*.55)*(Math.random()*.7+.3)*energy);while(pts.length>W/3)pts.shift();
+  cx.setTransform(2,0,0,2,0,0);cx.clearRect(0,0,W,H);cx.beginPath();
+  pts.forEach((v,i)=>cx.lineTo(i*3,H/2+Math.max(-1,Math.min(1,v))*H/2.1));
+  cx.strokeStyle='#ffd100';cx.lineWidth=2.5;cx.lineJoin='round';cx.stroke();
+})();
+</script>
+</body>
+</html>
